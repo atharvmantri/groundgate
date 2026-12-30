@@ -59,7 +59,14 @@ def _build(kind: str) -> tuple[list[draw.Page], list[Json], list[Json]]:
             page.rule(x, top, x, top + (len(part) + 2) * step)
 
         def cell(
-            r: int, c: int, text: str, number: int | None, logical: int | None, label: str
+            page: draw.Page,
+            page_no: int,
+            r: int,
+            c: int,
+            text: str,
+            number: int | None,
+            logical: int | None,
+            label: str,
         ) -> None:
             right = c > 0
             if text:
@@ -95,18 +102,27 @@ def _build(kind: str) -> tuple[list[draw.Page], list[Json], list[Json]]:
                 )
 
         for c, head in enumerate(HEADS):
-            cell(0, c, head, None, None, "")
+            cell(page, page_no, 0, c, head, None, None, "")
         for r, (logical, label, amounts) in enumerate(part, 1):
-            cell(r, 0, label, None, logical, label)
+            cell(page, page_no, r, 0, label, None, logical, label)
             for c, amount in enumerate(amounts, 1):
-                cell(r, c, "" if amount is None else f"{amount:,}", amount, logical, label)
+                cell(
+                    page,
+                    page_no,
+                    r,
+                    c,
+                    "" if amount is None else f"{amount:,}",
+                    amount,
+                    logical,
+                    label,
+                )
         subtotal = len(part) + 1
         label = "Page subtotal"
-        cell(subtotal, 0, label, None, None, label)
+        cell(page, page_no, subtotal, 0, label, None, None, label)
         for c in (1, 2):
             amount = sum(item[2][c - 1] or 0 for item in part)
-            cell(subtotal, c, f"{amount:,}", amount, None, label)
-        cell(subtotal, 3, "", None, None, label)
+            cell(page, page_no, subtotal, c, f"{amount:,}", amount, None, label)
+        cell(page, page_no, subtotal, 3, "", None, None, label)
     return pages, values, cells
 
 
