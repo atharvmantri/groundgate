@@ -1,6 +1,6 @@
 """The tags of an HTML page by the tokenizer rules of the HTML standard. ``html.parser`` cuts some
 pages into different tags, and its rules change with the Python version. So the signs of a page
-compare the two lists of tags (#962)."""
+(#962) and the spaces around its elements (#970) compare the two lists of tags."""
 
 from __future__ import annotations
 
@@ -47,6 +47,9 @@ class Tags:
         kind = "/" if attrs is None else "!" if mark else ""
         self.digest.update(f"<{kind}{name}>".encode("utf-8", "surrogatepass"))
 
+    def same(self, other: Tags) -> bool:
+        return self.digest.digest() == other.digest.digest()
+
 
 def _attributes(source: str, at: int) -> tuple[list[tuple[str, str | None]], int, bool] | None:
     """The attributes from ``at``, the end of the tag and whether a "/" ends it. None if the page
@@ -86,6 +89,18 @@ def _lower(name: str) -> str:
 def unsure(source: str, parsed: Tags) -> bool:
     """Whether ``parsed``, the tags that ``html.parser`` gave, can hide a struck element: the page
     has one, and the tags are different or depend on the ``svg`` or ``math`` around them."""
+    tags, certain = _read(source)
+    return tags.struck and not (certain and tags.same(parsed))
+
+
+def differ(source: str, parsed: Tags) -> bool:
+    """Whether a browser can read tags that are not ``parsed``, the tags of ``html.parser``."""
+    tags, certain = _read(source)
+    return not (certain and tags.same(parsed))
+
+
+def _read(source: str) -> tuple[Tags, bool]:
+    """The tags of a page by the rules of the standard, and whether they are certain."""
     tags, foreign, certain, at = Tags(), 0, True, 0
     while (at := source.find("<", at)) >= 0:
         if source.startswith("<!--", at):
@@ -129,4 +144,4 @@ def unsure(source: str, parsed: Tags) -> bool:
                 at = end.start()
         else:
             at += 1
-    return tags.struck and not (certain and tags.digest.digest() == parsed.digest.digest())
+    return tags, certain

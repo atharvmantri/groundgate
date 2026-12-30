@@ -456,7 +456,6 @@ def test_the_open_elements_have_a_limit(piece: str) -> None:
     page = "<p>10</p>" + "".join(piece.format(n) for n in range(MAX_OPEN + 1))
     with pytest.raises(ReadError, match="more than 65536 open elements"):
         html_nodes(page, [])
-    assert html_text(page).split() == ["10"]
 
 
 def test_closed_elements_do_not_count_for_the_limit() -> None:
