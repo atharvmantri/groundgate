@@ -912,6 +912,76 @@ def test_two_choices_in_a_table_row_are_not_one_number() -> None:
         assert admit(text, schema, [item]).decisions[0].codes == codes
 
 
+@pytest.mark.parametrize(
+    "page",
+    [
+        "<ruby><rt>10<search hidden></rt></search>120</rt></ruby>",
+        "<ruby><rt>10<search hidden><span></rt></span></search>120</rt></ruby>",
+        "<option>10<search>1</option></search>5</option>12",
+    ],
+)
+def test_a_page_that_browsers_read_in_two_ways_is_not_read(page: str, tmp_path: Path) -> None:
+    # A browser that knows ``search`` shows 10120 in the first page, and another one 10 and 120.
+    for name, text in (("a.html", page), ("b.html", page.replace("search", "SEARCH"))):
+        (tmp_path / name).write_text(text)
+        with pytest.raises(ReadError, match="search"):
+            html_text(text)
+        with pytest.raises(ReadError, match=f"{name}: .*search"):
+            read_document(tmp_path / name)
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        # A browser that does not know ``search`` has other open elements here, but the same text.
+        ("<search><button>10</button>12</search>", "10  12"),
+        ("<search><div><button>10</button>12</div></search><button>5</button>7", "10  12\n5  7"),
+        ("<b>10<search>1</b><button>12</button></search>", "101  12"),
+        ("<search><div>10</search><button>1</button>2", "10  1  2"),
+        ("<search><p>10</search><button>1</button>2", "10  1  2"),
+        # The edge of the ``button`` is before the ``search``, and a hidden text is after it.
+        ("20<button><span><search></span><i style='opacity:0'>12</i>", "2012"),
+        ("20<button><b><search></b><i style='opacity:0'>12</i>", "2012"),
+        # A ``</li>`` ends no item outside the open list.
+        ("<ul><li style='x'><ul>0</li>10<button>12</button>", "0\n1012"),
+        ("<ul><li><button>10</button>12</li></ul>", "10  12"),
+        # The first of four equal elements ends at its own end tag.
+        ("<b style='x'><b><b><b><b>1</b></b></b></b>0<button>12</button></b>", "1012"),
+        ("<p><b>10</p></b><button>12</button>", "10\n\n12"),  # no element is open at ``</b>``
+        ("<a>1<x-y><table><a></a></table><a>0</a><button>12</button></x-y>", "1\n\n012"),
+    ],
+)
+def test_the_open_elements_are_those_of_a_browser(page: str, text: str) -> None:
+    assert html_text(page) == text
+
+
+def test_each_special_element_of_html_stops_an_end_tag() -> None:
+    from groundgate.read.nesting import SPECIAL
+
+    html = {
+        "address", "applet", "area", "article", "aside", "base", "basefont", "bgsound",
+        "blockquote", "body", "br", "button", "caption", "center", "col", "colgroup", "dd",
+        "details", "dir", "div", "dl", "dt", "embed", "fieldset", "figcaption", "figure",
+        "footer", "form", "frame", "frameset", "h1", "h2", "h3", "h4", "h5", "h6", "head",
+        "header", "hgroup", "hr", "html", "iframe", "img", "input", "keygen", "li", "link",
+        "listing", "main", "marquee", "menu", "meta", "nav", "noembed", "noframes", "noscript",
+        "object", "ol", "p", "param", "plaintext", "pre", "script", "search", "section",
+        "select", "source", "style", "summary", "table", "tbody", "td", "template", "textarea",
+        "tfoot", "th", "thead", "title", "tr", "track", "ul", "wbr", "xmp",
+    }  # fmt: skip
+    no_content = {
+        "area", "base", "basefont", "bgsound", "br", "col", "embed", "hr", "img", "input",
+        "keygen", "link", "meta", "param", "source", "track", "wbr",
+    }  # fmt: skip
+    # The reader keeps no place for these, or reads no tag in them.
+    apart = {
+        "body", "frame", "frameset", "head", "html", "noembed", "noframes", "noscript",
+        "script", "style", "template", "title",
+    }  # fmt: skip
+    headings = {f"h{n}" for n in range(1, 7)}  # one name, ``h``, for the six
+    assert html - no_content - apart - headings == SPECIAL - {"h"}
+
+
 @pytest.mark.parametrize("piece", ["<div>", "<x{}>", "<table><td>"])
 def test_the_open_elements_of_a_page_have_a_limit(piece: str) -> None:
     from groundgate.read.nesting import MAX_OPEN

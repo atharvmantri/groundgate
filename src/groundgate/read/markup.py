@@ -148,7 +148,7 @@ def _hidden(attrs: list[tuple[str, str | None]]) -> bool:
 
 
 class _HTML(HTMLParser):
-    def __init__(self, nodes: bool = False, signs: bool = False) -> None:
+    def __init__(self, nodes: bool = False, signs: bool = False, search: bool = True) -> None:
         super().__init__(convert_charrefs=True)
         self.w = _Writer()
         self.nodes = Tracker(lambda: self.w.size) if nodes else None
@@ -159,7 +159,7 @@ class _HTML(HTMLParser):
         self.pre = 0
         self.cells = [False]  # for each open table, whether a cell is open in its row
         self.in_head = False
-        self.nesting = Nesting()
+        self.nesting = Nesting(search)
         self.dark = False  # whether a browser can hide the last text (``nesting.dark``)
         self.hide: list[str] = []  # open elements from the outermost hidden one inward
         self.hidden: dict[str, int] = {}  # the number of each tag in ``hide``
@@ -323,13 +323,25 @@ class _HTML(HTMLParser):
 
 
 def _parse_html(source: str, nodes: bool = False, signs: bool = False) -> _HTML:
-    p = _HTML(nodes, signs)
+    p = _parse_as(source, nodes, signs)
+    # Not each browser knows ``search`` yet. If the two kinds of browser divide the text at
+    # different places, the reader does not know which numbers a person sees (#993).
+    if (
+        "<search" in source.lower()
+        and _parse_as(source, nodes, signs, search=False).w.result() != p.w.result()
+    ):
+        _refuse("HTML with a search element that browsers read in different ways is not read")
+    return p
+
+
+def _parse_as(source: str, nodes: bool, signs: bool, search: bool = True) -> _HTML:
+    p = _HTML(nodes, signs, search)
     p.feed(source)
     p.close()
     if p.w.gaps and (p.nesting.restyled or differ(source, p.shown)):
         # The page can be hidden, or a browser reads different tags, so the open elements are not
         # known: give no space.
-        p = _HTML(nodes, signs)
+        p = _HTML(nodes, signs, search)
         p.nesting.silent = True
         p.feed(source)
         p.close()
