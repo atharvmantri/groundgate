@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from oldparser import OLD_PARSER
 
 import groundgate as gg
 from groundgate.cli import main
@@ -415,6 +416,9 @@ def test_each_place_that_a_browser_strikes_has_a_sign() -> None:
 )  # fmt: skip
 def test_the_work_is_linear(piece: str) -> None:
     from time import process_time
+
+    if OLD_PARSER and piece in ("<!--", "<p a='x' "):
+        pytest.skip("the work of this html.parser is quadratic")
 
     def cost(n: int) -> float:
         start = process_time()

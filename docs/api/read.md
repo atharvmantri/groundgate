@@ -176,6 +176,11 @@ An XML file with a DOCTYPE is refused, so the reader never declares or loads an 
 XML of a DOCX or XLSX file has the same depth limit and the same DOCTYPE refusal. Other HTML
 elements have no count: the nodes stop at a depth of 256, and the text continues.
 
+The HTML reader uses `html.parser` of Python, and older patch versions such as 3.11.9 and 3.12.10
+have two known faults in it. They can read a damaged page as different text, for example a comment
+that ends with `--!>`. A page with many comments or tags that do not end also takes much more time,
+and the time limit then stops the read. Use a newer patch version for pages from an unknown source.
+
 ## Errors
 
 - `ReadLimitError` (a `ReadError`): the read went above an outer limit, for example
