@@ -32,6 +32,7 @@ import platform
 import subprocess
 import sys
 import tempfile
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +44,7 @@ import signed_amounts  # noqa: E402
 from reading import OWN, READERS  # noqa: E402
 
 FORMAT = "reader-bench@1"
+STAGES = "stages.json"  # the record of stage_diagnostics.py, next to results.json (#980)
 PACKAGES = (
     "pdfminer.six",
     "pypdfium2",
@@ -270,6 +272,16 @@ def run(sets: list[str], readers: list[str], out: Path, other_load: bool = False
     return results
 
 
+def compare_stages(base: Path, new: Path) -> dict[str, Any]:
+    """Compare the stage records next to two result files. Only the version of pdfminer.six can be
+    different: the nightly run compares the pinned version with the main branch."""
+    import stage_diagnostics as stages  # it imports this module
+
+    return stages.compare(
+        *(stages.load_record(p.with_name(STAGES)) for p in (base, new)), changed="pdfminer.six"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="command", required=True)
@@ -297,7 +309,25 @@ def main() -> None:
     if args.command == "compare":
         found = compare(*(json.loads(p.read_text(encoding="utf-8")) for p in (args.base, args.new)))
         print("\n".join(found) or "No count changed.")
-        raise SystemExit(1 if found else 0)
+        passed = not found
+        if args.base.resolve() != HERE / "results.json":  # the published results have no stages
+            import stage_diagnostics
+
+            stages = compare_stages(args.base, args.new)
+            print("Stages: " + json.dumps(stages, indent=1))
+            passed = passed and stages["status"] in stage_diagnostics.PASSING
+        raise SystemExit(0 if passed else 1)
+    if "pdf" in args.readers and args.out.resolve() != HERE:
+        import stage_diagnostics
+
+        # The comparison reads the status of this record, so an error here does not stop the bench.
+        (args.out / STAGES).unlink(missing_ok=True)
+        args.out.mkdir(parents=True, exist_ok=True)
+        try:
+            stage_diagnostics.run(args.out / STAGES, "pdf")
+        except Exception:
+            traceback.print_exc()
+            (args.out / STAGES).write_text('{"status": "failed_or_incomplete"}\n', encoding="utf-8")
     run(args.sets, args.readers, args.out, args.other_load)
 
 
