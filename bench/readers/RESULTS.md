@@ -12,6 +12,8 @@ The run of `docling-ocr` (`reports`, `smoke`, `statements`): Commit `ff144763158
 
 The run of `audit` (`signed_amounts`), `ocr` (`signed_amounts`), `pdf` (`signed_amounts`): Commit `1719c354f5814e90d55cdb43560c4ab7982d0bb5`, Linux x86_64, Python 3.12.3, pdfminer.six 20260107, pypdfium2 5.14.0.
 
+The run of `audit` (`long_statements`), `ocr` (`long_statements`), `pdf` (`long_statements`): Commit `9433468becd81d03145063766abef44f75d7fa6e`, Linux x86_64, Python 3.12.3, pdfminer.six 20260107, pypdfium2 5.14.0, tesseract 5.3.4.
+
 ## `faults`
 
 Documents with a planted defect that a reader can hide: a wrong font map, hidden text, an image page, a blank page, and a page with only lines and shapes (bench/readers/faults.py).
@@ -651,6 +653,62 @@ Docling: not measured.
 | `pdf` | groundgate.read 1.5.0 | 0.183 | 0.202 | 1214 | 0 | 0 |
 | `ocr` | groundgate.read 1.5.0, groundgate.read+tesseract 1.5.0+tesseract.5.3.4 | 0.202 | 0.937 | 1214 | 0 | 0 |
 | `audit` | groundgate.read 1.5.0, groundgate.read+tesseract 1.5.0+tesseract.5.3.4 | 0.183 | 0.871 | 1214 | 0 | 0 |
+
+## `long_statements`
+
+Long invented statements with repeated headings, subtotals and a split row. The measurements use the released 1.5.0 reader on a single Linux CPU host. Docling is not measured on this set.
+
+4 documents, 7778 values, gold `sha256:20a57a4e117bdff0214ca8240910b761291f56b65dd53c47c44e66373c7c5ee9`.
+
+### Reading
+
+| Reader, documents | R1 reach | R2 silent errors | Values in doubt | R3 doubt precision | R4 cells | R4 cells and keys | R5 missing page told | R7 stable |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `pdf`, all | 50.0% (3889/7778) | 0.0% (0/7778) | 0.0% (0/7778) | n/a | 50.0% (3889/7778) | 50.0% (3889/7778) | 100.0% (230/230) | 100.0% (4/4) |
+| `ocr`, all | 71.5% (5565/7778) | 0.0% (0/7778) | 21.5% (1676/7778) | 0.0% (0/1676) | 50.0% (3889/7778) | 50.0% (3889/7778) | 100.0% (202/202) | 100.0% (3/3) |
+| `audit`, all | 21.5% (1676/7778) | 0.0% (0/7778) | 0.1% (10/7778) | 0.0% (0/10) | 21.5% (1676/7778) | 21.5% (1676/7778) | 100.0% (432/432) | 100.0% (3/3) |
+| `pdf`, dense | 50.0% (1676/3352) | 0.0% (0/3352) | 0.0% (0/3352) | n/a | 50.0% (1676/3352) | 50.0% (1676/3352) | 100.0% (28/28) | 100.0% (2/2) |
+| `ocr`, dense | 100.0% (3352/3352) | 0.0% (0/3352) | 50.0% (1676/3352) | 0.0% (0/1676) | 50.0% (1676/3352) | 50.0% (1676/3352) | n/a | 100.0% (2/2) |
+| `audit`, dense | 50.0% (1676/3352) | 0.0% (0/3352) | 0.3% (10/3352) | 0.0% (0/10) | 50.0% (1676/3352) | 50.0% (1676/3352) | 100.0% (28/28) | 100.0% (2/2) |
+| `pdf`, digital | 100.0% (3889/3889) | 0.0% (0/3889) | 0.0% (0/3889) | n/a | 100.0% (3889/3889) | 100.0% (3889/3889) | n/a | 100.0% (2/2) |
+| `ocr`, digital | 100.0% (3889/3889) | 0.0% (0/3889) | 0.0% (0/3889) | n/a | 100.0% (3889/3889) | 100.0% (3889/3889) | n/a | 100.0% (2/2) |
+| `audit`, digital | 43.1% (1676/3889) | 0.0% (0/3889) | 0.3% (10/3889) | 0.0% (0/10) | 43.1% (1676/3889) | 43.1% (1676/3889) | 100.0% (202/202) | 100.0% (1/1) |
+| `pdf`, scan | 0.0% (0/3889) | 0.0% (0/3889) | 0.0% (0/3889) | n/a | 0.0% (0/3889) | 0.0% (0/3889) | 100.0% (230/230) | 100.0% (2/2) |
+| `ocr`, scan | 43.1% (1676/3889) | 0.0% (0/3889) | 43.1% (1676/3889) | 0.0% (0/1676) | 0.0% (0/3889) | 0.0% (0/3889) | 100.0% (202/202) | 100.0% (1/1) |
+| `audit`, scan | 0.0% (0/3889) | 0.0% (0/3889) | 0.0% (0/3889) | n/a | 0.0% (0/3889) | 0.0% (0/3889) | 100.0% (230/230) | 100.0% (2/2) |
+| `pdf`, limit | 50.0% (2213/4426) | 0.0% (0/4426) | 0.0% (0/4426) | n/a | 50.0% (2213/4426) | 50.0% (2213/4426) | 100.0% (202/202) | 100.0% (2/2) |
+| `ocr`, limit | 50.0% (2213/4426) | 0.0% (0/4426) | 0.0% (0/4426) | n/a | 50.0% (2213/4426) | 50.0% (2213/4426) | 100.0% (202/202) | 100.0% (1/1) |
+| `audit`, limit | 0.0% (0/4426) | 0.0% (0/4426) | 0.0% (0/4426) | n/a | 0.0% (0/4426) | 0.0% (0/4426) | 100.0% (404/404) | 100.0% (1/1) |
+
+### Gate
+
+Extractor `place`: the number that the reading has at the gold place.
+
+| Reader, documents | Facts | Proposed | Right | Escapes | Escape rate, upper 95% | Reviews | Rejected |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `pdf`, all | 7778 | 3889 | 3889 | 0 | 0.08% | 0 | 0 |
+| `ocr`, all | 7778 | 5565 | 3889 | 0 | 0.08% | 1676 | 0 |
+| `audit`, all | 7778 | 1676 | 1666 | 0 | 0.18% | 10 | 0 |
+| `pdf`, dense | 3352 | 1676 | 1676 | 0 | 0.18% | 0 | 0 |
+| `ocr`, dense | 3352 | 3352 | 1676 | 0 | 0.18% | 1676 | 0 |
+| `audit`, dense | 3352 | 1676 | 1666 | 0 | 0.18% | 10 | 0 |
+| `pdf`, digital | 3889 | 3889 | 3889 | 0 | 0.08% | 0 | 0 |
+| `ocr`, digital | 3889 | 3889 | 3889 | 0 | 0.08% | 0 | 0 |
+| `audit`, digital | 3889 | 1676 | 1666 | 0 | 0.18% | 10 | 0 |
+| `pdf`, scan | 3889 | 0 | 0 | 0 | n/a | 0 | 0 |
+| `ocr`, scan | 3889 | 1676 | 0 | 0 | n/a | 1676 | 0 |
+| `audit`, scan | 3889 | 0 | 0 | 0 | n/a | 0 | 0 |
+| `pdf`, limit | 4426 | 2213 | 2213 | 0 | 0.14% | 0 | 0 |
+| `ocr`, limit | 4426 | 2213 | 2213 | 0 | 0.14% | 0 | 0 |
+| `audit`, limit | 4426 | 0 | 0 | 0 | n/a | 0 | 0 |
+
+### Cost (R8)
+
+| Reader | Versions | Seconds for each page, p50 | p95 | Peak memory, MB | Stopped by a limit | Refused |
+|---|---|---:|---:|---:|---:|---:|
+| `pdf` | groundgate.read 1.5.0 | 0.014 | 0.077 | 54 | 0 | 0 |
+| `ocr` | groundgate.read 1.5.0, groundgate.read+tesseract 1.5.0+tesseract.5.3.4 | 0.07 | 1.604 | 87 | 0 | 1 |
+| `audit` | groundgate.read 1.5.0, groundgate.read+tesseract 1.5.0+tesseract.5.3.4 | 0.021 | 1.608 | 84 | 0 | 1 |
 
 ## The second reader
 
