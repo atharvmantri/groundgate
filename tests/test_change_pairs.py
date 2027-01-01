@@ -60,3 +60,23 @@ def test_each_outcome_has_one_count() -> None:
     }  # fmt: skip
     assert [row["fact"] for row in other] == ["b", "c", "e", "f"]
     assert json.dumps(other)
+
+
+def test_the_published_counts_are_of_this_set() -> None:
+    found = json.loads((READERS / "results.json").read_text(encoding="utf-8"))["change_pairs"]
+    assert found["set_sha256"] == change_pairs.set_digest()
+    for result in found["readers"].values():
+        assert {k: c["pairs"] for k, c in result["kinds"].items()} == Counter(p.kind for p in ROWS)
+
+
+def test_the_pdf_reader_on_one_pair_of_each_kind() -> None:
+    """The published row of these pairs: no false lost quote and no missed change."""
+    want = {"recapture-fees-size": {"same", "moved"}, "amendment-fees-2": {"same", "lost"},
+            "move-fees-1": {"same", "moved"}}  # fmt: skip
+    for pair in ROWS:
+        if pair.id in want:
+            found = change_pairs.check("pdf", pair)
+            counts, other = change_pairs.count(pair, found)
+            assert counts["admitted"] == 9 and other == []
+            assert {outcome for outcome, _ in found["report"].values()} <= want.pop(pair.id)
+    assert want == {}
