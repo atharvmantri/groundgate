@@ -6,12 +6,14 @@ r"""The recheck on pairs of an old and a new edition, for each reader (#883).
 
 ``change_pairs.json`` has the documents, the facts, the changes and the expected result of each
 pair. All of it is written by hand, and no part comes from a run of a reader or of the recheck.
+The pair ``year-4`` came after the first run: the gate does not admit the fact that ``year-1``
+changes, so ``year-1`` cannot show a missed change.
 
 | Kind | Pairs | The new edition | Expected |
 |---|---:|---|---|
 | `recapture` | 30 | the same content with another text size, page length or font | no lost quote |
 | `recapture: scan` | 10 | the same page as an image | no lost quote |
-| `amendment` | 30 | one line changes or goes away | only the facts in ``lost`` lose their quote |
+| `amendment` | 31 | one line changes or goes away | only the facts in ``lost`` lose their quote |
 | `move` | 30 | one section is at another place | no lost quote |
 
 For each pair, the reader reads the old edition, and the gate decides one candidate for each fact

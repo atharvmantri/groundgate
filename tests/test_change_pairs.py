@@ -17,27 +17,33 @@ ROWS = list(change_pairs.pairs(change_pairs.load()))
 
 def test_the_set_has_thirty_pairs_of_each_kind() -> None:
     kinds = Counter(pair.kind for pair in ROWS)
-    assert kinds == {"recapture": 30, "recapture: scan": 10, "amendment": 30, "move": 30}
-    assert len({pair.id for pair in ROWS}) == 100
+    assert kinds == {"recapture": 30, "recapture: scan": 10, "amendment": 31, "move": 30}
+    assert len({pair.id for pair in ROWS}) == 101
+
+
+def printed(lines: list[str], fact: list[str]) -> bool:
+    """True if the lines print the value of the fact at its label, or in its row and column."""
+    label, key, at = fact
+    value = at[at.index("[") + 1 : at.index("]")]
+    if key is None:
+        words = at.replace("[", "").replace("]", "")
+        return any(re.match(re.escape(words) + r"\b", line) for line in lines)
+    table = [[c.strip() for c in x.strip("| ").split("|")] for x in lines if x.startswith("|")]
+    return any(row[0] == label and row[table[0].index(key)] == value for row in table)
 
 
 def test_each_hand_written_result_agrees_with_the_texts() -> None:
-    """The printed text of a fact is not in the new edition exactly when the fact is in ``lost``.
-    This test reads no PDF, and it runs no part of groundgate."""
+    """The new edition does not print a fact exactly when the fact is in ``lost``. This test reads
+    no PDF, and it runs no part of groundgate."""
     docs = change_pairs.load()["documents"]
     for pair in ROWS:
-        new = [" ".join(line.replace("|", " ").split()) for line in pair.lines]
         old = docs[pair.document]["lines"]
-        assert (new == [" ".join(x.replace("|", " ").split()) for x in old]) == (
-            pair.kind.startswith("recapture")
-        )
+        assert (pair.lines == old) == pair.kind.startswith("recapture")
         if pair.kind == "move":
             assert sorted(pair.lines) == sorted(old)
-        gone = []
-        for fact, (_, _, at) in docs[pair.document]["facts"].items():
-            words = at.replace("[", "").replace("]", "")
-            if not any(re.match(re.escape(words) + r"\b", line) for line in new):
-                gone.append(fact)
+        facts = docs[pair.document]["facts"]
+        assert all(printed(old, fact) for fact in facts.values())
+        gone = [name for name, fact in facts.items() if not printed(pair.lines, fact)]
         assert gone == pair.lost, pair.id
 
 

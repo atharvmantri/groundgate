@@ -313,7 +313,8 @@
  {"id": "tools-3", "why": "a sentence is gone", "line": "Tools in stock: 64 pieces at the last count.", "now": null, "lost": ["stock"]},
  {"id": "year-1", "why": "a new value with a thousands separator", "line": "Active readers: 2,340 persons with one loan or more.", "now": "Active readers: 2,430 persons with one loan or more.", "lost": ["readers"]},
  {"id": "year-2", "why": "a table row is gone", "line": "| Newspapers | 48 | 12", "now": null, "lost": ["news-upper"]},
- {"id": "year-3", "why": "the new value contains the old one", "line": "| Maps | 320 | 95", "now": "| Maps | 1,320 | 95", "lost": ["maps-ground"]}
+ {"id": "year-3", "why": "the new value contains the old one", "line": "| Maps | 320 | 95", "now": "| Maps | 1,320 | 95", "lost": ["maps-ground"]},
+ {"id": "year-4", "why": "a new value in a sentence", "line": "Opening days: 286 days in the year.", "now": "Opening days: 291 days in the year.", "lost": ["opening"]}
 ],
 "moves": [
  {"id": "fees-1", "section": "## Payment", "before": "## Late items", "lost": []},
