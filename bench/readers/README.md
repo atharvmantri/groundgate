@@ -176,8 +176,8 @@ facts, each change and each expected result in [change_pairs.json](change_pairs.
 them from the change itself and before the first run of the recheck on the set. No expected result
 comes from an output of groundgate. After the first run, no expected result changed. One pair,
 `year-4`, came after that run, because the gate does not admit the fact that `year-1` changes. A
-test compares each expected result with the two texts, and it runs no part of groundgate. No person
-has checked the list. The documents are short and made up, so the set does not show how the recheck does on long
+test compares each expected result with the two texts, and it runs no part of groundgate. The owner then
+checked the expected result of each of the 31 amendments, and found all of them correct. The documents are short and made up, so the set does not show how the recheck does on long
 real documents.
 
 **How a fact counts.** A false lost quote is a kept fact with the outcome `lost`. A missed change
